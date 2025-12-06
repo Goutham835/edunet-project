@@ -1,12 +1,9 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from django.db import IntegrityError
 from django.contrib.auth import login, logout, authenticate
-from django.utils import timezone
-from django.contrib.auth.decorators import login_required
-from .forms import ReportForm
-from .models import Report
+import os
 
 # Create your views here.
 personal_details = []
@@ -63,13 +60,19 @@ def index(request):
     url = "https://goquotes-api.herokuapp.com/api/v1/random/1?type=tag&val=medical"
     response = requests.request("GET", url)
     quote_list = response.text.split('"')
-    quote = quote_list[13]
-    author = quote_list[17]
+
+    if len(quote_list) > 17:
+        quote = quote_list[13]
+        author = quote_list[17]
+    else:
+        quote = "Stay healthy, stay safe."
+        author = "Unknown"
+
     return render(request, "predict/index.html", {"quote": quote, "author": author})
 
 def signupuser(request):
-    if request.method =='GET':
-        return render(request, 'predict/signupuser.html', {'form':UserCreationForm()})
+    if request.method == 'GET':
+        return render(request, 'predict/signupuser.html', {'form': UserCreationForm()})
     else:
         if request.POST['password1'] == request.POST['password2']:
             try:
@@ -79,8 +82,8 @@ def signupuser(request):
                 return redirect('index')
             except IntegrityError:
                 return render(request, 'predict/signupuser.html', {'form': UserCreationForm(), 'error': 'Username already taken.'})
-            else:
-                return render(request, 'predict/signupuser.html', {'form': UserCreationForm(), 'error': 'Password did not match!'})
+        else:
+            return render(request, 'predict/signupuser.html', {'form': UserCreationForm(), 'error': 'Password did not match!'})
 
 def loginuser(request):
     if request.method == 'GET':
@@ -107,10 +110,13 @@ def prediction(request):
     from sklearn.naive_bayes import GaussianNB
     from sklearn.metrics import accuracy_score
 
-    # Training data
-    path_train = "C:/Users/91875/Desktop/django-projects/disease_prediction-project/predict/templates/predict/Training.csv"
+    # Dynamically construct file paths
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path_train = os.path.join(base_dir, "predict", "templates", "predict", "Training.csv")
+    path_test = os.path.join(base_dir, "predict", "templates", "predict", "Testing.csv")
+
+    # Load training and testing data
     data_training = pd.read_csv(path_train)
-    path_test = "C:/Users/91875/Desktop/django-projects/disease_prediction-project/predict/templates/predict/Testing.csv"
     data_testing = pd.read_csv(path_test)
 
     x_train = data_training.values[:, 0:131]
@@ -287,6 +293,6 @@ def prediction(request):
     final_output.append("Consult to: " + consultdoctor)
 
     return render(request, "predict/prediction.html",
-                  {'decision':output_decision, 'random':output_random,
-                   'navie':predicted_disease, 'acc_tree':accuracy_score_tree,
-                   'acc_random':accuracy_score_random, 'acc_naive':accuracy_score_naive})
+                  {'decision': output_decision, 'random': output_random,
+                   'navie': predicted_disease, 'acc_tree': accuracy_score_tree,
+                   'acc_random': accuracy_score_random, 'acc_naive': accuracy_score_naive})
