@@ -28,7 +28,6 @@
 				<nav id="nav">
 					<ul>
 						{% if user.is_authenticated %}
-
 						{% else %}
 							<li><a href="{% url 'signupuser' %}">SignUp</a></li>
 							<li><a href="{% url 'loginuser' %}">Login</a></li>

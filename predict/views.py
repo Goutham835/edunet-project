@@ -3,6 +3,7 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from django.db import IntegrityError
 from django.contrib.auth import login, logout, authenticate
+from .forms import SignupForm
 import os
 
 # Create your views here.
@@ -11,7 +12,7 @@ symptoms = []
 final_output = []
 
 def home(request):
-    drop_down = ["itching", "skin_rash" ,"nodal_skin_eruptions" ,"continuous_sneezing" ,
+    drop_down = sorted(["itching", "skin_rash" ,"nodal_skin_eruptions" ,"continuous_sneezing" ,
                  "shivering" ,"chills" ,"joint_pain" ,"stomach_pain" ,"acidity" ,
                  "ulcers_on_tongue" ,"muscle_wasting" ,"vomiting" ,"burning_micturition",
                  "spotting_ urination", "fatigue" ,"weight_gain", "anxiety",
@@ -45,7 +46,7 @@ def home(request):
                 "blood_in_sputum", "prominent_veins_on_calf", "palpitations",
                 "painful_walking", "pus_filled_pimples", "blackheads", "scurring",
                 "skin_peeling", "silver_like_dusting", "small_dents_in_nails",
-                "inflammatory_nails", "blister", "red_sore_around_nose", "yellow_crust_ooze"]
+                "inflammatory_nails", "blister", "red_sore_around_nose", "yellow_crust_ooze"])
     return render(request, "predict/home.html", {"drop_down":drop_down})
 
 def report(request):
@@ -72,18 +73,20 @@ def index(request):
 
 def signupuser(request):
     if request.method == 'GET':
-        return render(request, 'predict/signupuser.html', {'form': UserCreationForm()})
+        return render(request, 'predict/signupuser.html', {'form': SignupForm()})
     else:
-        if request.POST['password1'] == request.POST['password2']:
-            try:
-                user = User.objects.create_user(request.POST['username'], password=request.POST['password1'])
-                user.save()
-                login(request, user)
-                return redirect('index')
-            except IntegrityError:
-                return render(request, 'predict/signupuser.html', {'form': UserCreationForm(), 'error': 'Username already taken.'})
+        form=SignupForm(request.POST)
+        if form.is_valid():
+                try:
+                    user = form.save(commit=False)
+                    user.set_password(form.cleaned_data['password'])
+                    user.save()
+                    login(request, user)
+                    return redirect('index')
+                except IntegrityError:
+                    return render(request, 'predict/signupuser.html', {'form':SignupForm(), 'error': 'Username already taken. Please choose a new username.'})
         else:
-            return render(request, 'predict/signupuser.html', {'form': UserCreationForm(), 'error': 'Password did not match!'})
+            return render(request, 'predict/signupuser.html', {'form': form, 'error': 'Password did not match!'})
 
 def loginuser(request):
     if request.method == 'GET':
@@ -141,7 +144,7 @@ def prediction(request):
     accuracy_score_random = accuracy_score(y_test, y_pred_naive)
     accuracy_score_naive = accuracy_score(y_test, y_pred_random)
 
-    disease = {"itching": 0, "skin_rash": 0, "nodal_skin_eruptions": 0, "continuous_sneezing": 0,
+    disease = { "itching": 0, "skin_rash": 0, "nodal_skin_eruptions": 0, "continuous_sneezing": 0,
                "shivering": 0, "chills": 0, "joint_pain": 0, "stomach_pain": 0, "acidity": 0,
                "ulcers_on_tongue": 0, "muscle_wasting": 0, "vomiting": 0, "burning_micturition": 0,
                "spotting_ urination": 0, "fatigue": 0, "weight_gain": 0, "anxiety": 0,
@@ -177,7 +180,7 @@ def prediction(request):
                "painful_walking": 0, "pus_filled_pimples": 0, "blackheads": 0, "scurring": 0,
                "skin_peeling": 0, "silver_like_dusting": 0, "small_dents_in_nails": 0,
                "inflammatory_nails": 0, "blister": 0, "red_sore_around_nose": 0, "yellow_crust_ooze": 0,
-               }
+    }
     # print(len(disease))
     name = request.GET.get("name")
     age = request.GET.get("age")

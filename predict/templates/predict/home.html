@@ -26,9 +26,97 @@
 			<section id="main" class="wrapper">
 				<div class="container">
 
+					<h2 class="major special">Fill the details</h2>
+					<hr>
 
-                    <h2 class="major special">Fill the details</h2>
-				    <hr>
+					<form action="{% url 'prediction' %}" method="get" class="symptom-form">
+						<div>
+							<label for="name">Name</label>
+							<input type="text" id="name" name="name" />
+						</div>
+						<div>
+							<label for="age">Age</label>
+							<input type="number" id="age" name="age" />
+						</div>
+						<div>
+							<label for="gender">Gender</label>
+							<select id="gender" name="gender">
+								<option value="">--Select--</option>
+								<option value="Male">Male</option>
+								<option value="Female">Female</option>
+								<option value="Other">Other</option>
+							</select>
+						</div>
+						<div>
+							<label for="height">Height (cm)</label>
+							<input type="number" id="height" name="height" />
+						</div>
+						<div>
+							<label for="weight">Weight (kg)</label>
+							<input type="number" id="weight" name="weight" />
+						</div>
+
+						<h3 style="margin-top: 10px;">Select up to 5 symptoms</h3>
+						<div>
+							<label for="symptom1">Symptom 1</label>
+							<select id="symptom1" name="symptom1">
+								<option value="">--Select--</option>
+								{% for s in drop_down %}
+								<option value="{{ s }}">{{ s|capfirst }}</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div>
+							<label for="symptom2">Symptom 2</label>
+							<select id="symptom2" name="symptom2">
+								<option value="">--Select--</option>
+								{% for s in drop_down %}
+								<option value="{{ s }}">{{ s|capfirst }}</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div>
+							<label for="symptom3">Symptom 3</label>
+							<select id="symptom3" name="symptom3">
+								<option value="">--Select--</option>
+								{% for s in drop_down %}
+								<option value="{{ s }}">{{ s|capfirst }}</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div>
+							<label for="symptom4">Symptom 4</label>
+							<select id="symptom4" name="symptom4">
+								<option value="">--Select--</option>
+								{% for s in drop_down %}
+								<option value="{{ s }}">{{ s|capfirst }}</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div>
+							<label for="symptom5">Symptom 5</label>
+							<select id="symptom5" name="symptom5">
+								<option value="">--Select--</option>
+								{% for s in drop_down %}
+								<option value="{{ s }}">{{ s|capfirst }}</option>
+								{% endfor %}
+							</select>
+						</div>
+
+						<div>
+							<button type="submit" class="primary" style="margin-top: 20px;">Predict</button>
+						</div>
+					</form>
+				</div>
+			</section>
+
+		<!-- Footer -->
+			<footer id="footer">
+				<p>&copy; 2025 Smart Health Diagnosis</p>
+			</footer>
+
+	</body>
+</html>
 
 
 
